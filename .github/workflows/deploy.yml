@@ -1,0 +1,28 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - run: npm install
+        working-directory: ./weather-agent-angular-app
+      - run: npm run build -- --output-path=dist/weather-agent-angular-app
+        working-directory: ./weather-agent-angular-app
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          app_location: ./weather-agent-angular-app
+          output_location: dist/weather-agent-angular-app
+      - uses: Azure/functions-action@v1
+        with:
+          app-name: weatheragent-api
+          package: ./langgraph-weather-agent-backend
+          publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
